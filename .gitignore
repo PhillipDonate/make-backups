@@ -1,5 +1,6 @@
 nuitka-crash-report.xml
 __pycache__
+.venv
 *.build
 *.dist
 *.onefile-build

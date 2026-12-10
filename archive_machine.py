@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from isodate import Duration, isoerror
 from statemachine import StateMachine, State
 from pathlib import Path
@@ -56,9 +57,10 @@ def _get_files_older_than(path_list: list[Path], duration: Duration):
 
     for p in path_list:
         try:
-            _, datestr = p.stem.rsplit('_', 1)
+            _, datestr = p.name.rsplit('_', 1)
+            datestr = datestr.split('.', 1)[0]
             file_date = datetime.strptime(datestr, '%Y-%m-%d').date()
-        except Exception:
+        except ValueError:
             continue
 
         if file_date < cutoff:
@@ -330,6 +332,7 @@ class ArchiveMachine(StateMachine):
             pattern = step.get('pattern') or self.filename
 
         filepaths = self.get_siblings_glob(pattern)
+        filepaths = sorted(filepaths, reverse=True)
         is_bad = False
 
         for f in filepaths:
@@ -349,11 +352,11 @@ class ArchiveMachine(StateMachine):
         if is_bad:
             raise ArchiveMachineError()
 
-    def delete_files(self, path_list):
+    def delete_files(self, paths: Iterable[Path]):
         cull = 'Cull: '
         ok = True
 
-        for f in path_list:
+        for f in paths:
             size = _get_size_text(f)
             status = Text(cull).append(Text(f.name)).append(size)
 
@@ -384,15 +387,14 @@ class ArchiveMachine(StateMachine):
             raise ArchiveMachineError('Cull: Must specify either retention or keep')
        
         filepaths = self.get_siblings_glob(self.get_all_dates_pattern())
-        filepaths = sorted(filepaths)
-        deletions = None
+        filepaths = sorted(filepaths, reverse=True)
+        deletions = set()
 
         if keep is not None:
             if type(keep) is not int or keep < 1:
                 raise ArchiveMachineError('Cull: keep must be greater than 0')
         
-            cull_count = max(0, len(filepaths) - keep)
-            deletions = filepaths[:cull_count]
+            deletions.update(filepaths[keep:])
 
         if retention is not None:
             duration = None
@@ -407,7 +409,9 @@ class ArchiveMachine(StateMachine):
             if not _is_at_least_one_day(duration):
                 raise ArchiveMachineError('Cull: retention must be at minimum one day')
 
-            deletions = _get_files_older_than(filepaths, duration)
+            deletions.update(_get_files_older_than(filepaths, duration))
 
-        if not self.delete_files(deletions):
+        sorted_deletions = (d for d in filepaths if d in deletions)
+
+        if not self.delete_files(sorted_deletions):
             raise ArchiveMachineError()
