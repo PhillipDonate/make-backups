@@ -1,0 +1,3 @@
+isodate>=0.7.2
+python-statemachine>=3.2.2
+rich>=15.0.0

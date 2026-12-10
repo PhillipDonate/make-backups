@@ -19,10 +19,10 @@ MakeBackups keeps things transparent and self-contained. Backups are plain archi
 MakeBackups can be run directly from Python source or as a pre-built Windows executable.
 
 **From source:**
-- Python 3.x (Tested on 3.11-3.13)
-    - isodate
-    - python-statemachine
-    - rich
+- Python 3.x (Tested on 3.11-3.15)
+    - [isodate](https://pypi.org/project/isodate/)
+    - [python-statemachine](https://pypi.org/project/python-statemachine/)
+    - [rich](https://pypi.org/project/rich/)
 
 **Windows executable:**
 - Download the pre-built package from the [Releases](../../releases) page — A Python install is not required.
@@ -31,7 +31,7 @@ MakeBackups can be run directly from Python source or as a pre-built Windows exe
 
 **From source:**
 1. Clone the repo
-2. Run `pip install isodate python-statemachine rich`
+2. Run `pip install -r requirements.txt`
 3. Create `config.py` — see [Configuration](#configuration)
 4. Run `python main.py`
 
